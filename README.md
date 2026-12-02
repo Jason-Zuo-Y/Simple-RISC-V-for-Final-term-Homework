@@ -7,3 +7,35 @@
 ## 仓库设置目的
 
 这个仓库是私有仓库，用来辅助队员完成期末数字电路大实验的工作。为了避免大量人员在群里用各种各样的文件飞来飞去，故初始化该仓库，完成基础设施搭建。
+
+## 关于`fix_git.bat`
+
+由于 Github 在国内节点极易被墙，push 时若发现连不上（出现类似如下警告）：
+```txt
+Connection reset by xx.xxx.xxx.xxx port xxx
+fatal: Could not read from remote repository.
+
+Please make sure you have the correct access rights
+and the repository exists.
+```
+说明 Windows 缓存的 DNS 配置表因为网络波动过时；
+
+开始页搜索`powershell`，并选择使用管理员权限运行，键入如下代码：
+
+```bat
+ipconfig /flushdns
+```
+
+再次尝试 push 或 fetch 等；
+
+使用`ssh`信道连接至仓库的，可以在终端中键入如下代码来尝试验证连通性：
+
+```bat
+ssh -T git@github.com
+```
+
+若返回如下代码：
+```txt
+Hi <你的 Github 用户名>！You've successfully authenticated, but Github does not provide shell access.
+```
+则证明连通性好。
