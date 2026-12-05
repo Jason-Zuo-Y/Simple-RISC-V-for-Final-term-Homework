@@ -19,7 +19,7 @@ module RegFile (
             for (j = 0; j < 32; j = j + 1)
                 regs[j] <= 32'h0000_0000;
         end else if (reg_write_i && (rd_addr_i != 5'd0)) begin
-            // 只有在写使能有效，且不是写 x0 时，才真正写入
+            // 只有在写使能有效，且不是写 x0 时，才真正写入。在RISC-V标准下，x0寄存器作为“弃置”语义存在。
             regs[rd_addr_i] <= write_data_i;
         end
     end
