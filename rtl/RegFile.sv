@@ -11,26 +11,20 @@ module RegFile (
     output logic [31:0] rs2_data_o
 );
     logic [31:0] regs [0:31];
-    integer i;
     integer j;
 
-    initial begin
-        for (i = 0; i < 32; i = i + 1)
-            regs[i] = 32'h0000_0000;
-    end
-
-    always_ff @(negedge clk_i or negedge rst_ni) begin
+    // 同步复位写操作
+    always_ff @(negedge clk_i) begin
         if (!rst_ni) begin
             for (j = 0; j < 32; j = j + 1)
                 regs[j] <= 32'h0000_0000;
-        end else begin
-            if (reg_write_i && (rd_addr_i != 5'd0))
-                regs[rd_addr_i] <= write_data_i;
-
-            regs[0] <= 32'h0000_0000;
+        end else if (reg_write_i && (rd_addr_i != 5'd0)) begin
+            // 只有在写使能有效，且不是写 x0 时，才真正写入
+            regs[rd_addr_i] <= write_data_i;
         end
     end
 
-    assign rs1_data_o = (rs1_addr_i == 5'd0) ? 32'h0000_0000: regs[rs1_addr_i];
-    assign rs2_data_o = (rs2_addr_i == 5'd0) ? 32'h0000_0000: regs[rs2_addr_i];
+    // 组合逻辑读操作，强行保护 x0 永远为 0
+    assign rs1_data_o = (rs1_addr_i == 5'd0) ? 32'h0000_0000 : regs[rs1_addr_i];
+    assign rs2_data_o = (rs2_addr_i == 5'd0) ? 32'h0000_0000 : regs[rs2_addr_i];
 endmodule
