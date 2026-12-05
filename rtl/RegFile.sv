@@ -31,8 +31,6 @@ module RegFile (
         end
     end
 
-    assign rs1_data_o = (rs1_addr_i == 5'd0) ? 32'h0000_0000
-                                              : regs[rs1_addr_i];
-    assign rs2_data_o = (rs2_addr_i == 5'd0) ? 32'h0000_0000
-                                              : regs[rs2_addr_i];
+    assign rs1_data_o = (rs1_addr_i == 5'd0) ? 32'h0000_0000: regs[rs1_addr_i];
+    assign rs2_data_o = (rs2_addr_i == 5'd0) ? 32'h0000_0000: regs[rs2_addr_i];
 endmodule
