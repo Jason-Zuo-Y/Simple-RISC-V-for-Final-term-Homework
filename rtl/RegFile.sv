@@ -1,6 +1,7 @@
-// 寄存器堆：严格对应图中的输入、输出端口。
-// 图中没有 clk_i，因此写使能按电平写入的行为模型实现。
+// 寄存器堆：读操作组合输出，写操作在 clk_i 下降沿完成。
 module RegFile (
+    input  logic        clk_i,
+    input  logic        rst_ni,
     input  logic [4:0]  rs1_addr_i,
     input  logic [4:0]  rs2_addr_i,
     input  logic [4:0]  rd_addr_i,
@@ -11,17 +12,23 @@ module RegFile (
 );
     logic [31:0] regs [0:31];
     integer i;
+    integer j;
 
     initial begin
         for (i = 0; i < 32; i = i + 1)
             regs[i] = 32'h0000_0000;
     end
 
-    always_comb begin
-        if (reg_write_i && (rd_addr_i != 5'd0))
-            regs[rd_addr_i] = write_data_i;
+    always_ff @(negedge clk_i or negedge rst_ni) begin
+        if (!rst_ni) begin
+            for (j = 0; j < 32; j = j + 1)
+                regs[j] <= 32'h0000_0000;
+        end else begin
+            if (reg_write_i && (rd_addr_i != 5'd0))
+                regs[rd_addr_i] <= write_data_i;
 
-        regs[0] = 32'h0000_0000;
+            regs[0] <= 32'h0000_0000;
+        end
     end
 
     assign rs1_data_o = (rs1_addr_i == 5'd0) ? 32'h0000_0000
