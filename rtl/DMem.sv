@@ -32,8 +32,6 @@ module DMem #(
         end
     end
 
-    assign read_data_o = mem_read_i
-                       ? mem[word_addr]
-                       : 32'h0000_0000;
+    assign read_data_o = mem_read_i? mem[word_addr]: 32'h0000_0000;
 endmodule
 
