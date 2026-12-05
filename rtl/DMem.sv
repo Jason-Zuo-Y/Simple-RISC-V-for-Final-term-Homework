@@ -3,7 +3,7 @@ module DMem #(
     parameter integer MEM_DEPTH = 256
 ) (
     input  logic        clk_i,
-    input  logic        rst_ni,
+    // 移除了 rst_ni，内存不需要复位
     input  logic [31:0] addr_i,
     input  logic [31:0] write_data_i,
     input  logic        mem_read_i,
@@ -14,24 +14,16 @@ module DMem #(
 
     logic [31:0] mem [0:MEM_DEPTH-1];
     logic [WORD_INDEX_WIDTH-1:0] word_addr;
-    integer i;
-
-    initial begin
-        for (i = 0; i < MEM_DEPTH; i = i + 1)
-            mem[i] = 32'h0000_0000;
-    end
 
     assign word_addr = addr_i[2 +: WORD_INDEX_WIDTH];
 
-    always_ff @(negedge clk_i or negedge rst_ni) begin
-        if (!rst_ni) begin
-            for (i = 0; i < MEM_DEPTH; i = i + 1)
-                mem[i] <= 32'h0000_0000;
-        end else if (mem_write_i) begin
+    // 写操作使用同步写（下降沿，配合单周期CPU数据稳定）
+    always_ff @(negedge clk_i) begin
+        if (mem_write_i) begin
             mem[word_addr] <= write_data_i;
         end
     end
 
-    assign read_data_o = mem_read_i? mem[word_addr]: 32'h0000_0000;
+    // 读操作是组合逻辑
+    assign read_data_o = mem_read_i ? mem[word_addr] : 32'h0000_0000;
 endmodule
-
