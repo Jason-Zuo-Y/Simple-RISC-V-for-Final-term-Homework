@@ -4,3 +4,4 @@
 *.xpr
 .Xil/
 doc/
+.vscode/
