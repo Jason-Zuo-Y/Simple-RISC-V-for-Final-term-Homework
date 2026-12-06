@@ -3,22 +3,22 @@
 // Language    : SystemVerilog
 // Description : Selects the next PC value.
 //
-// pc_src_i encoding, matching Control.PCSrc_o:
+// PCSrc_i encoding, matching Control.PCSrc_o:
 //   0 = PC + 4
 //   1 = branch / jump target
 
 module MUX_PC (
-    input  logic        pc_src_i,
-    input  logic [31:0] pc_plus4_i,
-    input  logic [31:0] pc_target_i,
-    output logic [31:0] next_pc_o
+    input  logic        PCSrc_i,
+    input  logic [31:0] PC_plus_4_i,
+    input  logic [31:0] Target_PC_i,
+    output logic [31:0] Next_PC_o
 );
 
     always_comb begin
-        case (pc_src_i)
-            1'b0:    next_pc_o = pc_plus4_i;
-            1'b1:    next_pc_o = pc_target_i;
-            default: next_pc_o = pc_plus4_i;
+        case (PCSrc_i)
+            1'b0:    Next_PC_o = PC_plus_4_i;
+            1'b1:    Next_PC_o = Target_PC_i;
+            default: Next_PC_o = PC_plus_4_i;
         endcase
     end
 
