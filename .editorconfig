@@ -1,0 +1,26 @@
+root = true
+
+# 全仓库统一：UTF-8（无 BOM）、LF、文件末尾留一个换行
+# xvlog 遇到 BOM 会直接报错：unexpected non-printable character with the hex value '0xef'
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{md,markdown}]
+trim_trailing_whitespace = false
+
+[Makefile]
+indent_style = tab
+
+# Windows 批处理必须 CRLF，否则个别情况下 cmd 解析会出问题
+[*.bat]
+end_of_line = crlf
+
+# 机器码文件按原样保存，不要动行尾
+[*.hex]
+insert_final_newline = false
+trim_trailing_whitespace = false

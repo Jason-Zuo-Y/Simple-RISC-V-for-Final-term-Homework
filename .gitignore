@@ -1,7 +1,39 @@
+# ===== Vivado / xsim 仿真产物 =====
+# xvlog 会在「当前目录」生成编译数据库和日志，xelab/xsim 会生成仿真库与波形，
+# 所以脚本请统一在 build/ 之类的目录里跑，别在仓库根目录直接跑。
+xsim.dir/
+xvlog.log
+xvlog.pb
+xelab.log
+xelab.pb
+xsim.log
+xsim.pb
 *.jou
 *.log
+*.pb
+*.sdb
+*.wdb
+*.wcfg
+*.vcd
+*.fst
 *.str
-*.xpr
 .Xil/
+
+# Vivado 工程文件（工程交由 TCL 脚本生成，.xpr 不进仓库）
+*.xpr
+*.xpr.*
+*.dcp
+*.bit
+
+# ===== Verilator =====
+obj_dir/
+*.verilator_deplist.tmp
+
+# ===== 本地构建目录 =====
+build/
+sim/build/
+
+# ===== 课程资料与本地编辑器配置（不进仓库） =====
 doc/
 .vscode/
+.idea/

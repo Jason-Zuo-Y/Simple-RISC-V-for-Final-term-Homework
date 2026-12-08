@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# =============================================================
+# 提交前检查：拦截带 UTF-8 BOM 或 CRLF 行尾的文本文件
+#
+# 为什么要拦：Vivado 的 xvlog 遇到 BOM 会直接报
+#   ERROR: [VRFC 10-9623] unexpected non-printable character with the hex value '0xef'
+# 整个编译直接失败；CRLF 则会让 diff 和合并冲突变得一团糟。
+#
+# 启用（每个克隆只需执行一次）：
+#   git config core.hooksPath .githooks
+# Windows 上也可以直接双击 tools\setup_hooks.bat
+# 临时绕过（不推荐）：git commit --no-verify
+# =============================================================
+set -u
+
+bad=0
+bom_list=''
+crlf_list=''
+
+while IFS= read -r -d '' f; do
+    case "$f" in
+        *.sv|*.svh|*.v|*.vh|*.S|*.s|*.c|*.h|*.md|*.txt|*.hex|*.sh|*.py|\
+        .gitignore|.gitattributes|.editorconfig|.githooks/pre-commit) ;;
+        *) continue ;;
+    esac
+    [ -f "$f" ] || continue
+
+    # 1) UTF-8 BOM：文件头三个字节是 EF BB BF
+    if [ "$(head -c 3 -- "$f" 2>/dev/null | od -An -tx1 | tr -d ' \n')" = 'efbbbf' ]; then
+        bom_list="${bom_list}  ${f}"$'\n'
+        bad=1
+    fi
+
+    # 2) CRLF 行尾：数一数文件里有多少个 CR
+    #    注意：Git Bash 的 grep 对 CR 的匹配不可靠（实测文件里明明有 CR 却返回 1），
+    #    所以这里用 tr 过滤 + wc 计数，Windows / Linux 行为一致。
+    cr_count=$(LC_ALL=C tr -dc '\r' < "$f" 2>/dev/null | wc -c | tr -d ' ')
+    if [ "${cr_count:-0}" -gt 0 ] 2>/dev/null; then
+        crlf_list="${crlf_list}  ${f}"$'\n'
+        bad=1
+    fi
+done < <(git diff --cached --name-only --diff-filter=ACM -z)
+
+if [ "$bad" -ne 0 ]; then
+    printf '\n提交被拦截：以下文件编码/行尾不合规。\n'
+    if [ -n "$bom_list" ]; then
+        printf '\n[UTF-8 BOM]（xvlog 会直接报错）\n%s' "$bom_list"
+    fi
+    if [ -n "$crlf_list" ]; then
+        printf '\n[CRLF 行尾]（仓库规定 LF）\n%s' "$crlf_list"
+    fi
+    cat <<'EOF'
+
+修复方法（任选其一）：
+  1) 编辑器里「另存为」，编码选 UTF-8（不要带 BOM），行尾选 LF；
+  2) 只去 BOM：sed -i '1s/^\xEF\xBB\xBF//' <文件>
+  3) 转行尾：  dos2unix <文件>（Git Bash / WSL 自带）
+改完 git add 再提交。确实要绕过：git commit --no-verify（不推荐）
+EOF
+    exit 1
+fi
+
+exit 0

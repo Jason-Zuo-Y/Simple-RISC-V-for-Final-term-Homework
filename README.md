@@ -6,7 +6,7 @@
 
 仓库**没有**设置`PR`工作流！**合并冲突**会把整个库炸个稀烂！请大家**小心小心再小心**！
 
-请提交的同学注意**编码格式！不要使用 GBK** 编码代码！！！请统一使用 **UTF-8** 格式编码代码，否则会**造成乱码！！！**
+请提交的同学注意**编码格式！不要使用 GBK** 编码代码！！！请统一使用 **UTF-8（无 BOM）** 格式编码代码，否则会**造成乱码！！！**
 
 同时，由于`CRLF`和`LF`的问题，请大家在提交时，确保自己的行尾序列类型为`LF`！仓库已设置防范机制，但还请大家注意！！！
 
@@ -47,3 +47,29 @@ ssh -T git@github.com
 Hi <你的 Github 用户名>！You've successfully authenticated, but Github does not provide shell access.
 ```
 则证明连通性好。
+
+## 提交前检查（编码 / BOM / 行尾）
+
+仓库里所有文本文件都必须是 **UTF-8（无 BOM） + LF**。这不是洁癖：Vivado 的 `xvlog` 读到 BOM 会直接报
+
+    ERROR: [VRFC 10-9623] unexpected non-printable character with the hex value '0xef'
+
+而且报错信息完全看不出是编码问题，很容易找半天才发现是 BOM。
+
+三道防线：
+
+| 文件 | 作用 |
+| :--- | :--- |
+| `.gitattributes` | 文本文件进仓库统一转 LF（`.bat` 保持 CRLF）；`.hex` 等数据文件不做任何转换 |
+| `.editorconfig` | VS Code / JetBrains / Vim 等按它自动用 UTF-8（无 BOM）+ LF 保存 |
+| `.githooks/pre-commit` | 提交前扫描暂存区，发现 BOM 或 CRLF 就**拒绝提交**，并列出文件名和修法 |
+
+启用钩子（**每个克隆只需执行一次**，不启用就只是一条摆设）：
+
+    git config core.hooksPath .githooks
+
+Windows 上也可以直接双击 `tools\setup_hooks.bat`。WSL / Git Bash 下建议顺手 `chmod +x .githooks/pre-commit`。
+
+实在要绕过：`git commit --no-verify`（不推荐）。
+
+另外提醒：`xvlog` 会在**当前目录**生成 `xvlog.log` / `xvlog.pb` / `xsim.dir/`，`.gitignore` 已经忽略它们；但仿真脚本最好统一在 `build/` 或 `sim/build/` 下跑，别在仓库根目录直接跑。
