@@ -21,9 +21,10 @@ module IMem #(
     assign instruction_o = mem[addr_i[2 +: WORD_INDEX_WIDTH]];
 
 
-    //对某些综合器来说，需要显式静默掉未使用的信号，否则不给综合通过
-    localparam integer UNUSED_SIGNAL_WIDTH = 2 + (WORD_INDEX_WIDTH >= 30? 0: 30-WORD_INDEX_WIDTH);
-
-    logic [UNUSED_SIGNAL_WIDTH-1:0] unused_signal;
-    assign unused_signal = { addr_i[31- :(WORD_INDEX_WIDTH >= 30? 0: 30-WORD_INDEX_WIDTH) ],addr_i[1:0] };
+    // 对某些综合器来说，需要显式"使用"地址里没用到的位，否则会告警。
+    // 写法：&{1'b0, addr_i} —— 读到了 addr_i 的每一位，但它与 0 相与，
+    // 综合后是常量 0，不产生任何真实逻辑，也不依赖位宽计算（不会出现零宽选择）。
+    // 另外信号名里带 "unused"，Verilator 不会报 UNUSEDSIGNAL。
+    logic unused_signal;
+    assign unused_signal = &{1'b0, addr_i};
 endmodule
