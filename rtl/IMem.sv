@@ -25,5 +25,5 @@ module IMem #(
     localparam integer UNUSED_SIGNAL_WIDTH = 2 + (WORD_INDEX_WIDTH >= 30? 0: 30-WORD_INDEX_WIDTH);
 
     logic [UNUSED_SIGNAL_WIDTH-1:0] unused_signal;
-    assign unused_signal = { addr_i[32- :(WORD_INDEX_WIDTH >= 30? 0: 30-WORD_INDEX_WIDTH) ],addr_i[1:0] };
+    assign unused_signal = { addr_i[31- :(WORD_INDEX_WIDTH >= 30? 0: 30-WORD_INDEX_WIDTH) ],addr_i[1:0] };
 endmodule
