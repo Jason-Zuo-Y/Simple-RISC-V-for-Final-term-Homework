@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 module tb_cpu;
 
     // 相对路径可作为提交时的默认值（Vivado 仿真目录常为 xxx.sim/sim_1/behav/xsim）
