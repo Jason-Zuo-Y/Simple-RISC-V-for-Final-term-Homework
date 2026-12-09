@@ -125,6 +125,7 @@ echo.
 echo Artifacts: %BUILD%
 echo   waveform  build\wave.vcd
 echo   logs      build\xvlog.log / xelab.log / xsim.log
+echo   csv       build\actual.csv  (per-cycle dump, for tools\Auto_Check.py)
 popd
 goto :bye
 

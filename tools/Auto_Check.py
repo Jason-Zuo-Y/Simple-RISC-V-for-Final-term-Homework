@@ -1,6 +1,15 @@
-"""根据手算的标准答案，逐拍检查单周期 CPU 的仿真日志。"""
+"""根据手算的标准答案，逐拍检查单周期 CPU 的仿真日志。
+
+数据来源（按优先级）：
+
+1. 命令行第一个参数指定的 CSV；
+2. 仓库里的 build/actual.csv —— 跑完 sim.bat 后由 TB 自动生成的本次仿真结果。
+
+不做静默回退：找不到就报错，避免拿旧快照给出假 PASS。
+"""
 
 import csv
+import sys
 from pathlib import Path
 
 # 每行依次填写：拍号(time_ns)、当前PC(pc)、寄存器写使能(regwrite)、目标寄存器编号(rd)、写回数据(wdata)。
@@ -103,10 +112,23 @@ def compare(records):
     print(f"PASS 共 {len(records)} 拍，全部通过")
     return True
 
+# 定位要被比对的 CSV：命令行参数 > build/actual.csv（sim.bat 的产物），都没有就报错。
+def find_log():
+    """返回要读的 CSV 路径；不会退回到任何历史快照。"""
+    if len(sys.argv) > 1:
+        return Path(sys.argv[1])
+    return Path(__file__).resolve().parent.parent / "build" / "actual.csv"
+
+
 #定义主函数，运行代码。
 def main():
-    # 默认读与脚本放在同一个文件夹里的 actual.csv。
-    log_path = Path(__file__).with_name("actual.csv")
+    log_path = find_log()
+    if not log_path.is_file():
+        print(f"找不到仿真结果：{log_path}")
+        print("请先跑 sim.bat 生成 build/actual.csv，或用命令行参数指定正确的 CSV。")
+        return 1
+
+    print(f"数据来源：{log_path}")
     try:
         records = read_log(log_path)
     except (OSError, ValueError, csv.Error) as error:

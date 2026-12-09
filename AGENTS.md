@@ -37,7 +37,7 @@ tb/src/     tb_cpu.sv（自检测试平台）、test.S、test.hex
 tb/         Read.md（预期结果）、test_disassembly.md（反汇编对照）
 sim.bat     一键仿真脚本（ASCII-only）
 sim.md      仿真脚本使用说明（中文）
-tools/      setup_hooks.bat（启用提交前检查）
+tools/      setup_hooks.bat（启用提交前检查）、Auto_Check.py（逐拍比对 build/actual.csv）
 .githooks/  pre-commit（拦 BOM / CRLF）
 ```
 
