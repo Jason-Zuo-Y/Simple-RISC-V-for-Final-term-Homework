@@ -103,5 +103,40 @@ module tb_cpu;
             endcase
         end
     end
+// 每个有效时钟沿记录一条指令，供 Auto_Check.py 逐拍比对。
+integer csv_file;
+integer csv_cycle = 0;
+
+initial begin
+    csv_file = $fopen("actual.csv", "w");
+    if (csv_file == 0)
+        $fatal(1, "Cannot open actual.csv");
+
+    $fdisplay(csv_file, "cycle,time_ns,pc,regwrite,rd,wdata");
+end
+
+always @(posedge clk_i) begin
+    // rst_ni 是低有效复位，等复位释放后才开始记录。
+    if ((rst_ni === 1'b1) &&
+    (u_cpu.PC_inst.rst_n_sync2 === 1'b1) &&
+    (u_cpu.RegFile_inst.rst_n_sync2 === 1'b1)) begin
+
+        // 在时钟沿采样当前 PC 和待写回数据，让它们对应同一条指令。
+        // 对于写寄存器的指令，指令的 [11:7] 位就是目标寄存器 rd。
+        csv_cycle = csv_cycle + 1;  // 放在满足记录条件的 begin...end 内
+// 下一行保留原来的 $fdisplay，第一列传入 csv_cycle。
+        $fdisplay(csv_file, "%0d,%0.3f,0x%08h,%0d,%0d,%0d",
+                  csv_cycle, $realtime / 1ns,
+                  u_cpu.Current_PC_w,
+                  u_cpu.RegWrite_w,
+                  u_cpu.instruction_w[11:7],
+                  $unsigned(u_cpu.WriteData_w));
+    end
+end
+
+final begin
+    if (csv_file != 0)
+        $fclose(csv_file);
+end
 
 endmodule
