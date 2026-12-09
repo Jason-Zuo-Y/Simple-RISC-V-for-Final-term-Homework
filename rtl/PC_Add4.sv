@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 module PC_Add4 (
     input  logic [31:0] Current_PC_i,   
     output logic [31:0] PC_plus_4_o     

@@ -1,4 +1,7 @@
 // 寄存器堆：读操作组合输出，写操作在 clk_i 下降沿完成。
+
+`timescale 1ns/1ps
+
 module RegFile (
     input  logic        clk_i,
     input  logic        rst_ni,

@@ -17,6 +17,8 @@
 // Note: purely combinational, no clock, no latch.
 // ============================================================
 
+`timescale 1ns/1ps
+
 module Op_ADD (
     input  logic [31:0] rs1_data_i,
     input  logic [31:0] rs2_data_i,

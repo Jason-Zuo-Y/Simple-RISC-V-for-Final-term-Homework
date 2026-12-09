@@ -5,6 +5,8 @@
 // 1、切分只与指令的位域位置有关，与指令类型无关，因此是纯组合逻辑；
 // 2、I/S/B/J 型立即数的乱序拼图与符号扩展统一放在 ImmGen 中完成，本模块不处理立即数
 
+`timescale 1ns/1ps
+
 module Inst_Split(
     input  logic [31:0] instruction_i,   // 来自指令存储器的 32 位指令
     output logic [6:0]  opcode_o,        // [6:0]   操作码，送控制单元译码

@@ -1,4 +1,7 @@
 // 指令存储器：按字节地址读取一条 32 bit 指令。
+
+`timescale 1ns/1ps
+
 module IMem #(
     parameter integer MEM_DEPTH = 256,
     parameter         INIT_FILE = "test.hex"   //仿真初始化机器码在： 仓库根目录/tb/src 下面找

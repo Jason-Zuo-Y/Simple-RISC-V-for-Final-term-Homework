@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 module cputb;
 logic clk_i;
 logic rst_ni;

@@ -13,6 +13,8 @@
 //   110 = PC + 4
 //   default = 0
 
+`timescale 1ns/1ps
+
 module MUX_Result (
     input  logic [2:0]  Result_Sel_i,
     input  logic [31:0] add_result_i,

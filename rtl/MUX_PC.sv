@@ -7,6 +7,8 @@
 //   0 = PC + 4
 //   1 = branch / jump target
 
+`timescale 1ns/1ps
+
 module MUX_PC (
     input  logic        PCSrc_i,
     input  logic [31:0] PC_plus_4_i,

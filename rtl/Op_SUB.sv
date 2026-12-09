@@ -17,6 +17,8 @@
 // Note: 32-bit two's-complement subtraction, purely combinational.
 // ============================================================
 
+`timescale 1ns/1ps
+
 module Op_SUB (
     input  logic [31:0] rs1_data_i,
     input  logic [31:0] rs2_data_i,

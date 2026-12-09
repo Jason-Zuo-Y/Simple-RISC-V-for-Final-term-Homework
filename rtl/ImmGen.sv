@@ -5,6 +5,8 @@
 // 1、R 型指令（add/sub/and/or）没有立即数，输出 0；
 // 2、I/S/B/J 四种格式的立即数位域是乱序、且长度不同的，先拼图、再按最高位符号扩展
 
+`timescale 1ns/1ps
+
 module ImmGen(
     input  logic [31:0] instruction_i,   // 来自指令存储器的 32 位指令（指令片段）
     output logic [31:0] imm_o            // 符号扩展后的 32 位立即数

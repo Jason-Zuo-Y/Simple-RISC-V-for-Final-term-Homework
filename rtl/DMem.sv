@@ -1,4 +1,7 @@
 // 数据存储器：读操作组合输出，写操作在 clk_i 下降沿完成。
+
+`timescale 1ns/1ps
+
 module DMem #(
     parameter integer MEM_DEPTH = 256
 ) (
