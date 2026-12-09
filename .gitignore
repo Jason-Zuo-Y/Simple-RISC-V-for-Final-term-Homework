@@ -33,6 +33,9 @@ obj_dir/
 build/
 sim/build/
 
+# Vivado 在运行目录顺手写下的运行时报告
+dfx_runtime.txt
+
 # ===== 课程资料与本地编辑器配置（不进仓库） =====
 doc/
 .vscode/

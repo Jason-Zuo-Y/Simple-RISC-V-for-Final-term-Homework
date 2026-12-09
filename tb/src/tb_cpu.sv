@@ -4,7 +4,7 @@ module tb_cpu;
 
     // 相对路径可作为提交时的默认值（Vivado 仿真目录常为 xxx.sim/sim_1/behav/xsim）
     // 如果跑不通，请自行换成绝对路径
-    localparam string HEX_PATH = "C:/Users/mrliu/Desktop/CPU/test.hex";
+    localparam string HEX_PATH = "test.hex";
 
     logic clk_i;
     logic rst_ni;
@@ -35,9 +35,11 @@ module tb_cpu;
         foreach (u_cpu.RegFile_inst.regs[i]) 
             u_cpu.RegFile_inst.regs[i] = 32'h0;
     end
+    //此处添加软复位，为了让波形更好看；若注释掉软复位，未使用寄存器的结果将全部为X（而不是0），与文档才对得上
 
-    // 超时控制（增加自适应机制）
-    int idle_count = 0;
+
+    // 超时控制（增加自适应机制）    下面这条语句没用到，暂时注释掉
+    //int idle_count = 0;
     initial begin
         rst_ni = 1'b0;
         #20 rst_ni = 1'b1;
