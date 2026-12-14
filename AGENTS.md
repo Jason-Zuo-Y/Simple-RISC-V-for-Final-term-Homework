@@ -2,7 +2,7 @@
 
 > 面向后续接手这个仓库的 Agent（以及人）。
 > 记录：项目现状、已踩过的坑、必须遵守的约定、还没做完的事。
-> 最后更新：2026-12-09（RTL 基线提交 `4af5d5c`；本次只改文档，未动 RTL）
+> 最后更新：2026-12-14（压测加固：只改 sim.bat 与文档，RTL/TB 未动）
 
 > **关于路径**：文中用尖括号表示“按你机器上的实际情况替换”：
 > `<VIVADO_ROOT>`（Vivado 安装根目录）、`<REPO_ROOT>`（本仓库根目录）、
@@ -38,6 +38,7 @@ tb/         Read.md（预期结果）、test_disassembly.md（反汇编对照）
 sim.bat     一键仿真脚本（ASCII-only）
 sim.md      仿真脚本使用说明（中文）
 tools/      setup_hooks.bat（启用提交前检查）、Auto_Check.py（逐拍比对 build/actual.csv）
+legacy/     早期模板（ALU.sv、PC_IF.sv），不参与编译
 .githooks/  pre-commit（拦 BOM / CRLF）
 ```
 
@@ -56,7 +57,8 @@ sim.bat
 
 - 全部产物在 `build\`（已 gitignore）：`wave.vcd`、`xsim.log`、快照等；
 - 看到 `PASS: reached dead loop at 0x38` + `[RESULT] PASS detected` 即通过；
-- 退出码：`0` 通过 / `1` 编译或环境失败 / `2` 断言 FAIL；
+- 退出码：`0` 通过 / `1` 编译、环境或仿真运行失败 / `2` 断言 FAIL；
+- 每次运行会先清掉旧的 `build\actual.csv` / `xsim.log`，失败的一轮不会拿上一轮结果冒充通过；
 - 详细说明（波形怎么看、常见报错）在 **`sim.md`**，改脚本前请先读它。
 
 ---
@@ -80,7 +82,7 @@ sim.bat
 1. **`sim.bat` 里只能写 ASCII**，一个中文都不行。
    cmd.exe 解析含非 ASCII 的 UTF-8 批处理时文件位置会漂移，导致随机行被当命令执行
    （表现为 `'xxx' is not recognized`，双击则弹窗即关）。中文说明一律写 `sim.md`。
-2. **不要给单个文件加/删 timescale**。现在所有文件都有 `1ns/1ps`；
+2. **不要给单个文件加/删 timescale**。现在所有参与编译的文件（`rtl/`、`tb/src/`）都有 `1ns/1ps`；
    新增 RTL 文件也必须照抄第一行，否则 xelab 报 `43-4099`。
 3. **复位不要改回纯异步**。现结构是：二级同步器（`rst_n_sync1/2`）产生
    `rst_n_sync2`，再作为下游触发器的异步复位。改动前想清楚复位释放时机。
@@ -93,7 +95,8 @@ sim.bat
    而且信号名必须含 `unused`，否则 Verilator 会报 `UNUSEDSIGNAL`。
 5. 端口命名 `_i` / `_o`，内部连线 `_w`；组合逻辑用 `always_comb`，时序用 `always_ff`。
 6. **提交前**：`git config core.hooksPath .githooks`（新克隆需执行一次，
-   或双击 `tools\setup_hooks.bat`）。钩子会拦 BOM / CRLF。
+   或双击 `tools\setup_hooks.bat`）。钩子会拦 BOM / CRLF；
+   仓库已记录可执行位，Linux / WSL 若仍提示被忽略，再 `chmod +x .githooks/pre-commit`。
 7. `build/` 只放仿真产物，源码目录不要出现 `xvlog.pb`、`xsim.dir` 之类的东西。
 
 ---
@@ -184,7 +187,7 @@ x8/x9/x11 对应"跳转失败才执行"的指令，正常运行时从未被写�
    本仓库（RTL + TB + `test.hex` + `sim.bat`）本身就是"完整工程"的完整证据，
    不需要为了凑格式去补 `.xpr` 或 TCL。
    唯一要注意的是提交时别把 `.xsim.dir`、`xvlog.pb` 之类仿真产物混进 ZIP。
-6. `tmp/ALU.sv`、`tmp/PC_IF.sv` 是早期模板（端口规范示例），可考虑移到 `doc/` 或删除。
+6. `legacy/ALU.sv`、`legacy/PC_IF.sv` 是早期模板（端口规范示例）；已从 `tmp/` 改名，不参与编译，可考虑移到 `doc/` 或删除。
 7. **报告 / PPT 不在仓库里**（作业要求提交 PDF + PPT）。`doc/` 被 gitignore，别往里放会丢的东西。
 8. 换机器/新克隆后，记得重做第 4.6 条的钩子启用。
 
@@ -216,7 +219,8 @@ x8/x9/x11 对应"跳转失败才执行"的指令，正常运行时从未被写�
 ```bat
 sim.bat                 :: 编译 + 跑 + 留在窗口，看 PASS/FAIL
 sim.bat gui             :: 打开 xsim 图形界面看波形（先加信号，最后 Run All）
-sim.bat clean           :: 清空 build\
+sim.bat clean           :: 清空 build\（不依赖 Vivado）
+sim.bat help            :: 查看用法（不依赖 Vivado）
 set SIM_NO_WAIT=1       :: 自动化场景：跑完直接返回，不留窗口
 ```
 

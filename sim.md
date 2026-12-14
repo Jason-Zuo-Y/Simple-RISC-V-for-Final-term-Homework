@@ -45,8 +45,10 @@
 | 退出码 | 含义 |
 | :---: | :--- |
 | 0 | 通过（或 clean / help 正常结束） |
-| 1 | 编译或精化失败，或找不到 Vivado |
+| 1 | 编译/精化失败、仿真运行失败（含致命错误），或找不到 Vivado |
 | 2 | 仿真跑完了，但断言出现 FAIL |
+
+`clean` 和 `help` 不依赖 Vivado，没配 `XILINX_VIVADO` 也能执行。
 
 跑完窗口不会自动关，会停在命令提示符上让你翻日志。自动化调用时设 `SIM_NO_WAIT=1` 直接返回：
 
@@ -82,7 +84,8 @@ sim.bat
 
 - `PASS: reached dead loop at 0x38, all test cases passed` → 全过；
 - `FAIL: x1 != 10, 值=0` → 断言失败，后面跟当前值；
-- `[RESULT] PASS detected` / `[RESULT] FAIL detected` → 脚本对日志的分类汇总。
+- `[RESULT] PASS detected` / `[RESULT] FAIL detected` → 脚本对日志的分类汇总；
+- `[RESULT] fatal error ...` / `[RESULT] no PASS/FAIL marker ...` → 仿真未正常完成，退出码 1。
 
 如果 `x1`~`x7` 全部 FAIL **同时** `beq/bne/jal` 三条黑名单全中，基本不是 CPU 坏了，
 而是 `test.hex` 没被读到（IMem 全是 NOP，PC 顺序跑）。先确认 `build\test.hex` 存在。
@@ -147,6 +150,9 @@ python tools\Auto_Check.py     :: 逐拍比对，打印 PASS / FAIL
 
 检查器只认它（或命令行参数指定的文件），**找不到就报错退出，不会退回到任何历史快照**——
 比对必须对着本次仿真的数据，宁可失败也不给假 PASS。
+
+每次 `sim.bat` 开始编译前都会清掉上一轮的 `build\actual.csv`、`xsim.log` 和 `test.hex`；
+本轮没跑成时，检查器只会报找不到，不会沿用旧结果。
 
 ```bat
 python tools\Auto_Check.py              :: 默认比 build\actual.csv

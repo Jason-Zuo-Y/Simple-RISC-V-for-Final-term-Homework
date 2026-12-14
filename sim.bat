@@ -8,7 +8,8 @@ rem
 rem  Usage:
 rem    sim.bat          compile + run; all artifacts go to build\
 rem    sim.bat gui      compile + open the xsim GUI
-rem    sim.bat clean    remove build\
+rem    sim.bat clean    remove build\ (no Vivado needed)
+rem    sim.bat help     show this message (no Vivado needed)
 rem
 rem  IMPORTANT: keep this file ASCII-only.
 rem  cmd.exe mis-parses UTF-8 batch files that contain non-ASCII
@@ -25,6 +26,13 @@ set "RC=0"
 rem ---- keep the window open when done (SIM_NO_WAIT=1 disables) ----
 set "KEEP=1"
 if defined SIM_NO_WAIT set "KEEP=0"
+
+rem -------------------------------------------------------------
+rem Arguments (clean/help must work without Vivado installed)
+rem -------------------------------------------------------------
+if /i "%~1"=="clean" goto :clean
+if /i "%~1"=="help"  goto :usage
+if /i "%~1"=="/?"    goto :usage
 
 rem -------------------------------------------------------------
 rem Locate Vivado: %XILINX_VIVADO%\bin, otherwise xvlog.bat in PATH
@@ -57,13 +65,6 @@ if not defined VIVADO_BIN (
 )
 
 rem -------------------------------------------------------------
-rem Arguments
-rem -------------------------------------------------------------
-if /i "%~1"=="clean" goto :clean
-if /i "%~1"=="help"  goto :usage
-if /i "%~1"=="/?"    goto :usage
-
-rem -------------------------------------------------------------
 rem Pre-check: HEX_PATH should be "test.hex"
 rem -------------------------------------------------------------
 findstr /c:"HEX_PATH" "tb\src\tb_cpu.sv" | findstr /c:":/" >nul 2>&1
@@ -80,7 +81,28 @@ rem -------------------------------------------------------------
 rem Prepare build\ and the source list (relative paths, ASCII only)
 rem -------------------------------------------------------------
 if not exist "%BUILD%" mkdir "%BUILD%"
+
+rem Drop results from the previous run before compiling. Auto_Check.py
+rem reads build\actual.csv, so a failed build must not leave a stale
+rem CSV that could still produce a PASS.
+if exist "%BUILD%\actual.csv" (
+    del /f /q "%BUILD%\actual.csv" >nul 2>&1
+    if exist "%BUILD%\actual.csv" (
+        echo [ERROR] Cannot remove build\actual.csv - close anything using it.
+        set "RC=1"
+        goto :bye
+    )
+)
+if exist "%BUILD%\xsim.log" del /f /q "%BUILD%\xsim.log" >nul 2>&1
+if exist "%BUILD%\test.hex" del /f /q "%BUILD%\test.hex" >nul 2>&1
+
 copy /y "tb\src\test.hex" "%BUILD%\test.hex" >nul
+if errorlevel 1 (
+    echo [ERROR] Cannot copy tb\src\test.hex into build\.
+    echo         Make sure tb\src\test.hex exists.
+    set "RC=1"
+    goto :bye
+)
 
 > "%BUILD%\sources.f" (
     for %%f in (rtl\*.sv) do echo ..\%%f
@@ -109,6 +131,10 @@ if /i "%~1"=="gui" (
 ) else (
     call "%VIVADO_BIN%\xsim.bat" %SNAP% -R
 )
+if errorlevel 1 (
+    set "RC=1"
+    goto :fail_sim
+)
 
 echo.
 if exist xsim.log (
@@ -118,8 +144,21 @@ if exist xsim.log (
         set "RC=2"
     ) else (
         findstr /c:"PASS:" xsim.log >nul 2>&1
-        if not errorlevel 1 echo [RESULT] PASS detected
+        if not errorlevel 1 (
+            echo [RESULT] PASS detected
+        ) else (
+            findstr /c:"Fatal:" xsim.log >nul 2>&1
+            if not errorlevel 1 (
+                echo [RESULT] fatal error - simulation did not complete
+            ) else (
+                echo [RESULT] no PASS/FAIL marker - see the messages above
+            )
+            set "RC=1"
+        )
     )
+) else (
+    echo [RESULT] xsim.log not found - simulation did not complete
+    set "RC=1"
 )
 echo.
 echo Artifacts: %BUILD%
@@ -127,6 +166,13 @@ echo   waveform  build\wave.vcd
 echo   logs      build\xvlog.log / xelab.log / xsim.log
 echo   csv       build\actual.csv  (per-cycle dump, for tools\Auto_Check.py)
 popd
+goto :bye
+
+:fail_sim
+echo.
+echo [ERROR] Simulation failed to run - see the errors above.
+popd
+set "RC=1"
 goto :bye
 
 :fail_build
@@ -146,7 +192,7 @@ if exist "%BUILD%" (
 goto :bye
 
 :usage
-echo Usage: sim.bat [gui ^| clean]
+echo Usage: sim.bat [gui ^| clean ^| help]
 goto :bye
 
 :bye

@@ -10,7 +10,7 @@
 
 同时，由于`CRLF`和`LF`的问题，请大家在提交时，确保自己的行尾序列类型为`LF`！仓库已设置防范机制，但还请大家注意！！！
 
-端口名称设置以及要求模板详见`PC_IF.sv`。同时，请大家尽量使用`SystemVerilog`编写代码。
+端口名称设置以及要求模板详见`legacy/PC_IF.sv`。同时，请大家尽量使用`SystemVerilog`编写代码。
 
 ## 仓库设置目的
 
@@ -68,7 +68,7 @@ Hi <你的 Github 用户名>！You've successfully authenticated, but Github doe
 
     git config core.hooksPath .githooks
 
-Windows 上也可以直接双击 `tools\setup_hooks.bat`。WSL / Git Bash 下建议顺手 `chmod +x .githooks/pre-commit`。
+Windows 上也可以直接双击 `tools\setup_hooks.bat`。仓库已记录钩子的可执行位，WSL / Git Bash 下直接可用；若仍提示被忽略，再执行 `chmod +x .githooks/pre-commit`。
 
 实在要绕过：`git commit --no-verify`（不推荐）。
 
