@@ -15,7 +15,7 @@ module DMem #(
 );
     localparam integer WORD_INDEX_WIDTH = $clog2(MEM_DEPTH);
 
-    logic [31:0] mem [0:MEM_DEPTH-1];
+    logic [31:0] mem [0:MEM_DEPTH-1]/* verilator public */;
     logic [WORD_INDEX_WIDTH-1:0] word_addr;
 
     assign word_addr = addr_i[2 +: WORD_INDEX_WIDTH];

@@ -36,11 +36,11 @@ module CPU_Top #(
     // -----------------------------------------------------------------
     // 内部连线
     // -----------------------------------------------------------------
-    logic [31:0] Current_PC_w;    // 当前 PC
+    logic [31:0] Current_PC_w/*verilator public*/;    // 当前 PC
     logic [31:0] Next_PC_w;       // 下一条 PC（MUX_PC 输出）
     logic [31:0] PC_plus_4_w;     // PC + 4
     logic [31:0] Target_PC_w;     // 分支/跳转目标地址
-    logic [31:0] instruction_w;   // 取出的 32 位指令
+    logic [31:0] instruction_w/* verilator public */;   // 取出的 32 位指令
     logic [31:0] imm_w;           // 符号扩展后的立即数
 
     logic [6:0]  opcode_w;        // 操作码

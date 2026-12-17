@@ -13,7 +13,7 @@ module RegFile (
     output logic [31:0] rs1_data_o,
     output logic [31:0] rs2_data_o
 );
-    logic [31:0] regs [0:31];
+    logic [31:0] regs [0:31]/*verilator public*/;
 
     logic rst_n_sync1;
     logic rst_n_sync2;
